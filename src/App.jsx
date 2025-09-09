@@ -1,4 +1,6 @@
+
 import React, { useEffect, useState } from "react";
+import axios from "axios";
 import MovieCard from "./MovieCard";
 
 const API_URL = "http://localhost:3000/api/movies";
@@ -14,9 +16,8 @@ export default function App() {
     const [editingId, setEditingId] = useState(null);
 
     useEffect(() => {
-        fetch(API_URL)
-            .then((res) => res.json())
-            .then(setMovies);
+        axios.get(API_URL)
+            .then((res) => setMovies(res.data));
     }, []);
 
     const handleChange = (e) => {
@@ -26,13 +27,9 @@ export default function App() {
     const handleSubmit = (e) => {
         e.preventDefault();
         if (editingId) {
-            fetch(`${API_URL}/${editingId}`, {
-                method: "PUT",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(form),
-            })
-                .then((res) => res.json())
-                .then((updated) => {
+            axios.put(`${API_URL}/${editingId}`, form)
+                .then((res) => {
+                    const updated = res.data;
                     setMovies(
                         movies.map((m) => (m.id === updated.id ? updated : m))
                     );
@@ -45,13 +42,9 @@ export default function App() {
                     });
                 });
         } else {
-            fetch(API_URL, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(form),
-            })
-                .then((res) => res.json())
-                .then((newMovie) => {
+            axios.post(API_URL, form)
+                .then((res) => {
+                    const newMovie = res.data;
                     setMovies([...movies, newMovie]);
                     setForm({
                         title: "",
@@ -76,14 +69,14 @@ export default function App() {
 
     // Delete movie
     const handleDelete = (id) => {
-        fetch(`${API_URL}/${id}`, { method: "DELETE" }).then(() =>
+        axios.delete(`${API_URL}/${id}`).then(() =>
             setMovies(movies.filter((m) => m.id !== id))
         );
     };
 
     return (
-        <div className="max-w-full mx-auto py-8 flex justify-center flex-col items-center">
-            <h1 className="text-3xl font-bold mb-6 text-center">
+        <div className="flex flex-col items-center justify-center max-w-full py-8 mx-auto">
+            <h1 className="mb-6 text-3xl font-bold text-center">
                 Movie Catalog
             </h1>
             <form
@@ -92,7 +85,7 @@ export default function App() {
             >
                 <div className="grid grid-cols-2 gap-4 mb-4">
                     <input
-                        className="border p-2 rounded"
+                        className="p-2 border rounded"
                         name="title"
                         placeholder="Title"
                         value={form.title}
@@ -100,14 +93,14 @@ export default function App() {
                         required
                     />
                     <input
-                        className="border p-2 rounded"
+                        className="p-2 border rounded"
                         name="director"
                         placeholder="Director"
                         value={form.director}
                         onChange={handleChange}
                     />
                     <input
-                        className="border p-2 rounded"
+                        className="p-2 border rounded"
                         name="release_year"
                         placeholder="Release Year"
                         type="number"
@@ -115,7 +108,7 @@ export default function App() {
                         onChange={handleChange}
                     />
                     <input
-                        className="border p-2 rounded"
+                        className="p-2 border rounded"
                         name="rating"
                         placeholder="Rating (1-10)"
                         type="number"
@@ -127,7 +120,7 @@ export default function App() {
                     />
                 </div>
                 <button
-                    className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
+                    className="px-4 py-2 text-white bg-blue-600 rounded hover:bg-blue-700"
                     type="submit"
                 >
                     {editingId ? "Update Movie" : "Add Movie"}
